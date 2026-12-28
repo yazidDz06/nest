@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, Req, UseInterceptors, UploadedFile } from '@nestjs/common';
+import { Controller, Get, Post, Body, Patch, Param, Delete, UseGuards, UseInterceptors, UploadedFile } from '@nestjs/common';
 import { FilmService } from './film.service';
 import { CreateFilmDto } from './dto/create-film.dto';
 import { UpdateFilmDto } from './dto/update-film.dto';
@@ -6,6 +6,10 @@ import { CloudinaryService } from 'src/cloudinary/cloudinary.service';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { CACHE_MANAGER, CacheInterceptor } from '@nestjs/cache-manager';
 import { GetCurrentUser } from 'src/auth/decorators/getCurrentUser.decorator';
+import { AccessTokenGuard } from 'src/auth/guards/accessToken.guard';
+import { RolesGuard } from 'src/auth/guards/roles.guard';
+import { Roles } from 'src/auth/decorators/roles.decorator';
+import { Role } from '@prisma/client';
 
 
 @UseInterceptors(CacheInterceptor)
@@ -17,6 +21,8 @@ export class FilmController {
 
   
   @Post()
+  @UseGuards(AccessTokenGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   @UseInterceptors(FileInterceptor('thumbnail'))
   async create(@Body() dto: CreateFilmDto,@UploadedFile() file: Express.Multer.File, @GetCurrentUser('sub') userId: number,
   ) {
@@ -42,11 +48,15 @@ export class FilmController {
   }
 
   @Patch(':id')
+  @UseGuards(AccessTokenGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   update(@Param('id') id: string, @Body() updateFilmDto: UpdateFilmDto) {
     return this.filmService.update(+id, updateFilmDto);
   }
 
   @Delete(':id')
+  @UseGuards(AccessTokenGuard, RolesGuard)
+  @Roles(Role.ADMIN)
   remove(@Param('id') id: string) {
     return this.filmService.remove(+id);
   }
