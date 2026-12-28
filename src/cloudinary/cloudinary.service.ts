@@ -17,6 +17,26 @@ async uploadImage(filePath: string,options?: UploadApiOptions,): Promise<UploadA
     }
   }
 
+  async uploadBuffer(
+    buffer: Buffer,
+    options?: UploadApiOptions,
+  ): Promise<UploadApiResponse> {
+    return new Promise((resolve, reject) => {
+      const stream = this.cloudinaryClient.uploader.upload_stream(
+        options,
+        (error, result) => {
+          if (error || !result) {
+            reject(error ?? new Error('Cloudinary upload returned no result'));
+            return;
+          }
+          resolve(result);
+        },
+      );
+
+      stream.end(buffer);
+    });
+  }
+
 
   //methode qui se base sur public id pour supprimer les images en cloudinary
   async deleteImage(publicId: string) {

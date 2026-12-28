@@ -1,4 +1,5 @@
 import { IsNotEmpty, IsOptional, IsString, IsInt, Min } from 'class-validator';
+import { Type } from 'class-transformer';
 
 export class CreateFilmDto {
   @IsNotEmpty()
@@ -12,6 +13,7 @@ export class CreateFilmDto {
   @IsNotEmpty()
   @IsInt()
   @Min(1800)
+  @Type(() => Number)
   year: number;
 
   @IsOptional()
@@ -20,6 +22,7 @@ export class CreateFilmDto {
 
   @IsNotEmpty()
   @IsInt()
+  @Type(() => Number)
   price: number; // centimes
 
   @IsOptional()

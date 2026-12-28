@@ -10,6 +10,7 @@ import { AccessTokenGuard } from 'src/auth/guards/accessToken.guard';
 import { RolesGuard } from 'src/auth/guards/roles.guard';
 import { Roles } from 'src/auth/decorators/roles.decorator';
 import { Role } from '@prisma/client';
+import { memoryStorage } from 'multer';
 
 
 @UseInterceptors(CacheInterceptor)
@@ -23,13 +24,17 @@ export class FilmController {
   @Post()
   @UseGuards(AccessTokenGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  @UseInterceptors(FileInterceptor('thumbnail'))
+  @UseInterceptors(
+    FileInterceptor('thumbnail', {
+      storage: memoryStorage(),
+    }),
+  )
   async create(@Body() dto: CreateFilmDto,@UploadedFile() file: Express.Multer.File, @GetCurrentUser('sub') userId: number,
   ) {
     let thumbnailUrl: string | undefined
 
     if (file) {
-      const uploaded = await this.cloudinaryService.uploadImage(file.path);
+      const uploaded = await this.cloudinaryService.uploadBuffer(file.buffer);
       thumbnailUrl = uploaded.secure_url;
     }
     return this.filmService.create(dto, userId, thumbnailUrl);
