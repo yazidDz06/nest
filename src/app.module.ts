@@ -18,10 +18,14 @@ import { ChatModule } from './chat/chat.module';
 import { StatsModule } from './stats/stats.module';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
+import { AiModule } from './ai/ai.module';
+import { envSchema } from './config/env.validation';
 
 @Module({
   imports: [
-    ConfigModule.forRoot({ isGlobal: true }),
+    ConfigModule.forRoot({ isGlobal: true,
+      validate: (config) => envSchema.parse(config)
+     }),
     ThrottlerModule.forRoot([
       {
         ttl: 60_000,
@@ -56,6 +60,7 @@ import { APP_GUARD } from '@nestjs/core';
     ChatModule,
     PurchasesModule,
     StatsModule,
+    AiModule,
   ],
   controllers: [AppController],
   providers: [
