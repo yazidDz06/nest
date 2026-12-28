@@ -84,9 +84,13 @@ export class AuthenticationService {
     await this.validateRefreshTokenAgainstDb(userId, refreshToken)
 
     const user = await this.usersService.findById(userId);
+    if (!user || user.statusUser === 'DISABLED') {
+      throw new ForbiddenException('Access denied')
+    }
+
     //user exists cause already verified by the funct validateRefreshTokenAgainstDb
-    const tokens = await this.generateTokens(user!.id, user!.email, user!.role)
-    await this.storeRefreshToken(user!.id, tokens.refreshToken)
+    const tokens = await this.generateTokens(user.id, user.email, user.role)
+    await this.storeRefreshToken(user.id, tokens.refreshToken)
     this.attachCookies(res, tokens)
 
     return { message: 'Tokens refreshed' }

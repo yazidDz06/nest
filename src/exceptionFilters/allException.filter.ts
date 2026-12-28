@@ -1,4 +1,10 @@
-import {ArgumentsHost,Catch,ExceptionFilter,HttpException,HttpStatus,} from '@nestjs/common';
+import {
+  ArgumentsHost,
+  Catch,
+  ExceptionFilter,
+  HttpException,
+  HttpStatus,
+} from '@nestjs/common';
 import { Prisma } from '@prisma/client';
 
 @Catch()
@@ -20,21 +26,12 @@ export class AllExceptionsFilter implements ExceptionFilter {
 
       if (exception.code === 'P2002') {
         status = HttpStatus.BAD_REQUEST;
-
-        const target = Array.isArray(exception.meta?.target)
-          ? exception.meta.target.join(', ')
-          : exception.meta?.target ?? 'unknown_field';
-
-        message = `failed on ${target}`;
-      }
-
-      else if (exception.code === 'P2025') {
+        message = 'A record with these values already exists';
+      } else if (exception.code === 'P2025') {
         status = HttpStatus.NOT_FOUND;
         message = 'Record not found';
-      }
-
-      else {
-        message = exception.message;
+      } else {
+        message = 'Database operation failed';
       }
     }
 
@@ -55,7 +52,7 @@ export class AllExceptionsFilter implements ExceptionFilter {
     // Runtime JS Errors
     else if (exception instanceof Error) {
       type = 'RUNTIME_ERROR';
-      message = exception.message;
+      message = 'An unexpected error occurred';
     }
 
     // Return JSON

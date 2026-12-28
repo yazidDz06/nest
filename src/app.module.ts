@@ -4,7 +4,7 @@ import { AppService } from './app.service';
 import { PrismaModule } from './prisma.module';
 import { UsersModule } from './users/users.module';
 import { AuthenticationModule } from './auth/auth.module';
-import { ConfigModule, ConfigService } from '@nestjs/config'; 
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { CloudinaryModule } from './cloudinary/cloudinary.module';
 import { UploadModule } from './upload/upload.module';
 import { FilmModule } from './film/film.module';
@@ -16,13 +16,19 @@ import { PaymentsModule } from './payment/payment.module';
 import { PurchasesModule } from './purschases/purschases.module';
 import { ChatModule } from './chat/chat.module';
 import { StatsModule } from './stats/stats.module';
-
+import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
+import { APP_GUARD } from '@nestjs/core';
 
 @Module({
   imports: [
-    
     ConfigModule.forRoot({ isGlobal: true }),
-    
+    ThrottlerModule.forRoot([
+      {
+        ttl: 60_000,
+        limit: 100,
+      },
+    ]),
+
     //  Cache avec Redis
     CacheModule.registerAsync({
       isGlobal: true,
@@ -49,9 +55,15 @@ import { StatsModule } from './stats/stats.module';
     PaymentsModule,
     ChatModule,
     PurchasesModule,
-    StatsModule
+    StatsModule,
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [
+    AppService,
+    {
+      provide: APP_GUARD,
+      useClass: ThrottlerGuard,
+    },
+  ],
 })
 export class AppModule {}

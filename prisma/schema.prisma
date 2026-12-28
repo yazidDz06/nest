@@ -69,7 +69,9 @@ model Purchase {
   film             Film     @relation(fields: [filmId], references: [id])
 
   createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
+  @@unique([userId, filmId])
 }
 
 enum PaymentStatus {
