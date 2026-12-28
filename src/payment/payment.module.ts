@@ -1,14 +1,13 @@
 
 import { Module } from '@nestjs/common';
-import { PaymentsService } from './payement.service';
-import { PaymentsController } from './payement.controller';
+import { PaymentsService } from './payment.service';
+import { PaymentsController } from './payment.controller';
 import { PrismaService } from 'src/prisma.service';
 import { StripeModule } from '../stripe/stripe.module';
-import { WebhooksService } from 'src/webhooks/webhooks.service';
 
 @Module({
   imports: [StripeModule],
-  providers: [PaymentsService, PrismaService, WebhooksService],
+  providers: [PaymentsService, PrismaService],
   controllers: [PaymentsController],
 })
 export class PaymentsModule {}

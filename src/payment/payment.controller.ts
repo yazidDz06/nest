@@ -1,16 +1,11 @@
-import { Body, Controller, Post, UseGuards } from '@nestjs/common';
-import { PaymentsService } from './payement.service';
+import { Body, Controller, Post, Req } from '@nestjs/common';
+import { PaymentsService } from './payment.service';
 import { CreateCheckoutDto } from './dto/create-checkout.dto';
-import { AccessTokenGuard } from 'src/auth/guards/accessToken.guard';
 import { GetCurrentUser } from 'src/auth/decorators/getCurrentUser.decorator';
-import { WebhooksService } from 'src/webhooks/webhooks.service';
-import { Req } from '@nestjs/common';
 
 @Controller('payments')
 export class PaymentsController {
-  constructor(private payments: PaymentsService,
-      private webhooksService: WebhooksService,
-  ) {}
+  constructor(private payments: PaymentsService) {}
 
 
 
@@ -29,7 +24,7 @@ async checkoutTest(@Body() body: { filmId: number, userId: number }) {
 async stripeWebhook(@Req() req) {
   const payload = req.rawBody;
   const signature = req.headers["stripe-signature"];
-  return this.webhooksService.handleStripeEvent(payload, signature);
+  return this.payments.handleStripeEvent(payload, signature);
 }
 
 }

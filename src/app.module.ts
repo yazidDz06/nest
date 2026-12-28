@@ -11,8 +11,7 @@ import { FilmModule } from './film/film.module';
 import { StripeModule } from './stripe/stripe.module';
 import { CacheModule } from '@nestjs/cache-manager';
 import { redisStore } from 'cache-manager-redis-yet';
-import { PaymentsModule } from './payement/payement.module';
-import { WebhooksModule } from './webhooks/webhooks.module';
+import { PaymentsModule } from './payment/payment.module';
 
 import { PurchasesModule } from './purschases/purschases.module';
 import { ChatModule } from './chat/chat.module';
@@ -47,7 +46,6 @@ import { StatsModule } from './stats/stats.module';
     UploadModule,
     FilmModule,
     StripeModule,
-    WebhooksModule,
     PaymentsModule,
     ChatModule,
     PurchasesModule,
