@@ -8,5 +8,6 @@ import { CloudinaryModule } from 'src/cloudinary/cloudinary.module';
   imports: [PrismaModule,CloudinaryModule],
   controllers: [FilmController],
   providers: [FilmService],
+  exports: [FilmService],//exporting the service to be used in other modules like AiToolsModule
 })
 export class FilmModule {}
