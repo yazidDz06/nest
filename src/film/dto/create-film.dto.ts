@@ -1,4 +1,11 @@
-import { IsNotEmpty, IsOptional, IsString, IsInt, Min } from 'class-validator';
+import {
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  IsInt,
+  IsNumber,
+  Min,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class CreateFilmDto {
@@ -21,9 +28,10 @@ export class CreateFilmDto {
   thumbnailUrl?: string;
 
   @IsNotEmpty()
-  @IsInt()
+  @IsNumber({ maxDecimalPlaces: 2 })
+  @Min(0.01)
   @Type(() => Number)
-  price: number; // centimes
+  price: number; // Euros entered by the frontend
 
   @IsOptional()
   @IsString()

@@ -6,7 +6,7 @@ export const envSchema = z
       message: 'GEMINI_API_KEY is required',
     }),
 
-    GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
+    GEMINI_MODEL: z.string().default('gemini-3.5-flash'),
   })
   .passthrough();
 

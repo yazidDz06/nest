@@ -33,7 +33,7 @@ export class FilmService {
           description: dto.description.trim(),
           year: dto.year,
 
-          price: dto.price,
+          price: Math.round(dto.price * 100),
           currency: dto.currency ?? 'EUR',
           stripePriceId: dto.stripePriceId,
           isPublished: true,
