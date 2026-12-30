@@ -20,6 +20,7 @@ import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { APP_GUARD } from '@nestjs/core';
 import { AiModule } from './ai/ai.module';
 import { envSchema } from './config/env.validation';
+import { ExternalMoviesModule } from './external-movies/external-movies.module';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { envSchema } from './config/env.validation';
     PurchasesModule,
     StatsModule,
     AiModule,
+    ExternalMoviesModule,
   ],
   controllers: [AppController],
   providers: [
