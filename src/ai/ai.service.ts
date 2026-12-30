@@ -8,6 +8,7 @@ import {
   FunctionDeclaration,
 } from '@google/genai';
 
+import { AiAuthenticatedUser } from './authorization/ai-authorization.service';
 import { AiToolsService } from './tools/ai-tools.service';
 
 @Injectable()
@@ -48,12 +49,16 @@ export class AiService {
     private readonly aiToolsService: AiToolsService,
   ) {
     this.genAI = new GoogleGenAI({
-      apiKey: this.configService.getOrThrow<string>('GEMINI_API_KEY')
+      apiKey: this.configService.getOrThrow<string>(
+        'GEMINI_API_KEY',
+      ),
     });
   }
 
-  async generateResponse(prompt: string): Promise<string> {
-    // 1. Initial conversation content
+  async generateResponse(
+    prompt: string,
+    user: AiAuthenticatedUser,
+  ): Promise<string> {
     const contents: Content[] = [
       {
         role: 'user',
@@ -63,7 +68,6 @@ export class AiService {
 
     let cycle = 0;
 
-    // 2. Continue until Gemini produces a final answer
     while (true) {
       const response = await this.genAI.models.generateContent({
         model: this.configService.getOrThrow<string>(
@@ -100,21 +104,16 @@ export class AiService {
         },
       });
 
-      // 3. Check whether Gemini requested any tools
       const functionCalls = response.functionCalls ?? [];
 
-      // No tool requested: Gemini has produced its final answer
       if (functionCalls.length === 0) {
         return response.text ?? '';
       }
 
-      // 4. Prevent an infinite tool-calling loop
       if (cycle >= this.MAX_TOOL_CALL_CYCLES) {
         throw new Error('Maximum tool call cycles reached');
       }
 
-      // 5. Preserve Gemini's original model content
-      // Important: this keeps metadata such as thought signatures.
       const modelContent = response.candidates?.[0]?.content;
 
       if (!modelContent) {
@@ -123,7 +122,6 @@ export class AiService {
 
       contents.push(modelContent);
 
-      // 6. Execute all requested tools
       const functionResponses: {
         id: string | undefined;
         name: string;
@@ -131,10 +129,13 @@ export class AiService {
       }[] = [];
 
       for (const call of functionCalls) {
-        const result = await this.aiToolsService.executeTool({
-          name: call.name,
-          args: call.args,
-        });
+        const result = await this.aiToolsService.executeTool(
+          {
+            name: call.name,
+            args: call.args,
+          },
+          user,
+        );
 
         functionResponses.push({
           id: call.id,
@@ -145,7 +146,6 @@ export class AiService {
         });
       }
 
-      // 7. Send all tool results back to Gemini
       contents.push({
         role: 'user',
         parts: functionResponses.map((result) => ({
@@ -153,7 +153,6 @@ export class AiService {
         })),
       });
 
-      // 8. One cycle completed
       cycle++;
     }
   }

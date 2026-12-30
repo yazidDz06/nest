@@ -1,20 +1,36 @@
-import { Body, Controller, Post } from '@nestjs/common';
+import { Body,Controller, Post, UseGuards, Req} from '@nestjs/common';
+import { Request } from 'express';
+import { AuthGuard } from '@nestjs/passport';
 import { AiService } from './ai.service';
 import { ChatDto } from './dto/chat.dto';
+import { Role, statusUser } from '@prisma/client';
+
+interface AuthenticatedRequest extends Request {
+  user: {
+    sub: number;
+    email: string;
+    role: Role;
+    statusUser: statusUser;
+  };
+}
 
 @Controller('ai')
+@UseGuards(AuthGuard('jwt-access'))
 export class AiController {
   constructor(private readonly aiService: AiService) {}
 
   @Post('chat')
-async chat(@Body() body: ChatDto) {
-  try {
-    const response = await this.aiService.generateResponse(body.message);
-    return { response };
-  } catch (error) {
-    console.error('AI CONTROLLER ERROR:', error);
+  async chat(
+    @Body() body: ChatDto,
+    @Req() req: AuthenticatedRequest,
+  ) {
+    const user = req.user;
 
-    throw error;
+    const response = await this.aiService.generateResponse(
+      body.message,
+      user,
+    );
+
+    return { response };
   }
-}
 }
